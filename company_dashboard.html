@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Dashboard • SkillNinja</title>
+<style>
+/* ======================= BASE & THEME ======================= */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;
+    --bg-color: #1c1c1c;
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+body { margin:0; background:var(--bg-color); color:var(--text-color); font-family: "Poppins", sans-serif; transition:0.3s ease-in-out; }
+
+/* ======================= HEADER ======================= */
+.header { display:flex; justify-content:space-between; align-items:center; padding:25px 50px; position:sticky; top:0; z-index:10; background:var(--bg-color); }
+.header-left { display:flex; align-items:center; gap:15px; }
+.logo { width:70px; height:70px; border-radius:50%; border:3px solid var(--accent-2); object-fit:cover; }
+.title { font-size:45px; font-weight:800; letter-spacing:2px; background: linear-gradient(160deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.header-right { display:flex; align-items:center; gap:20px; }
+.logout-btn { padding:14px 28px; background:var(--accent); color:white; border:none; border-radius:10px; font-weight:700; font-size:18px; cursor:pointer; transition:0.2s; }
+.logout-btn:hover { background:var(--accent-2); }
+
+.theme-toggle { width:50px; height:50px; background:none; border:none; cursor:pointer; font-size:36px; color:var(--accent-2); filter:drop-shadow(0 0 6px var(--accent-2)); transition: transform 0.4s ease-in-out; }
+.theme-toggle.rotate { transform: rotate(360deg); }
+
+/* ======================= DASHBOARD ======================= */
+.dashboard-container { width:90%; max-width:1000px; margin:auto; padding:20px 0 40px 0; }
+
+/* COLLAPSIBLE JOBS SECTION */
+.jobs-section { background:var(--card-bg); border-radius:14px; padding:20px; margin-bottom:25px; cursor:pointer; border:1px solid var(--input-border); }
+.jobs-section h2 { margin:0; display:flex; justify-content:space-between; align-items:center; }
+.jobs-list { display:none; margin-top:15px; }
+.job-item { padding:15px; border-radius:10px; background:var(--input-bg); margin-bottom:12px; border:1px solid var(--input-border); position:relative; }
+.view-link { position:absolute; right:15px; top:15px; color:var(--accent-2); text-decoration:none; font-weight:600; }
+.view-link:hover { text-decoration:underline; }
+
+/* ======================= POST JOB ======================= */
+.post-job { background:var(--card-bg); border-radius:14px; padding:25px; }
+.post-job h3 { margin-top:0; margin-bottom:15px; font-size:28px; font-weight:800; }
+.post-job label { font-weight:600; margin-top:12px; display:block; }
+.post-job input, .post-job textarea { width:100%; padding:12px; margin:5px 0 15px; border-radius:10px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-color); }
+.post-job textarea { min-height:100px; resize:vertical; }
+.post-job button { padding:12px 20px; background:var(--accent); color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600; }
+.post-job button:hover { background:var(--accent-2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+        <form method="GET" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard-container">
+
+    <!-- YOUR POSTED JOBS -->
+    <div class="jobs-section" id="jobsSection">
+        <h2>Your Posted Jobs <span id="toggleArrow">▼</span></h2>
+        <div class="jobs-list" id="jobsList">
+            {% if jobs %}
+                {% for job in jobs %}
+                <div class="job-item">
+                    <strong>{{ job['title'] }}</strong>
+                    <p style="margin:5px 0;"><strong>Deadline:</strong> {{ job['deadline'] }}</p>
+                    <p style="margin:5px 0; font-weight:600; color:var(--accent-2);">Fields: {{ job['fields'] }}</p>
+                    <a class="view-link" href="{{ url_for('view_applicants', job_id=job['id']) }}">View Applicants →</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No jobs posted yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- POST A NEW JOB -->
+    <div class="post-job">
+        <h3>Post a New Job</h3>
+        <form method="POST" action="{{ url_for('post_job') }}">
+            <label>Job Title</label>
+            <input type="text" name="title" required>
+
+            <label>Job Fields (comma separated)</label>
+            <input type="text" name="fields" placeholder="software, ai, backend, cloud" required>
+
+            <label>Description</label>
+            <textarea name="description" required></textarea>
+
+            <label>Requirements</label>
+            <textarea name="requirements" required></textarea>
+
+            <label>Deadline</label>
+            <input type="date" name="deadline" required>
+
+            <button type="submit">Post Job</button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+/* Jobs dropdown toggle */
+const jobsSection = document.getElementById("jobsSection");
+const jobsList = document.getElementById("jobsList");
+const toggleArrow = document.getElementById("toggleArrow");
+jobsSection.addEventListener("click", () => {
+    if(jobsList.style.display === "block"){
+        jobsList.style.display = "none";
+        toggleArrow.textContent = "▼";
+    } else {
+        jobsList.style.display = "block";
+        toggleArrow.textContent = "▲";
+    }
+});
+
+/* Theme toggle */
+document.getElementById("nightToggle").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    nightToggle.classList.toggle("rotate");
+});
+</script>
+
+</body>
+</html>

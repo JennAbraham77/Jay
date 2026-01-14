@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ user['username'] }} • Profile</title>
+
+<style>
+/* ======================= BASE & THEME ======================= */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;
+    --bg-color: #1c1c1c;
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+body { margin:0; background:var(--bg-color); color:var(--text-color); font-family:"Poppins", sans-serif; transition:0.3s ease-in-out; }
+
+/* ======================= HEADER ======================= */
+.header { display:flex; justify-content:space-between; align-items:center; padding:25px 50px; position:sticky; top:0; z-index:10; background:var(--bg-color); }
+.header-left { display:flex; align-items:center; gap:15px; }
+.logo { width:70px; height:70px; border-radius:50%; border:3px solid var(--accent-2); object-fit:cover; }
+.title { font-size:45px; font-weight:800; letter-spacing:2px; background: linear-gradient(160deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+.header-right { display:flex; align-items:center; gap:20px; }
+.logout-btn { padding:14px 28px; background:var(--accent); color:white; border:none; border-radius:10px; font-weight:700; font-size:18px; cursor:pointer; transition:0.2s; }
+.logout-btn:hover { background:var(--accent-2); }
+.theme-toggle { width:50px; height:50px; background:none; border:none; cursor:pointer; font-size:36px; color:var(--accent-2); filter:drop-shadow(0 0 6px var(--accent-2)); transition: transform 0.4s ease-in-out; }
+.theme-toggle.rotate { transform: rotate(360deg); }
+
+/* ======================= PAGE CONTAINER ======================= */
+.page-container { width:90%; max-width:800px; margin:auto; padding:30px 0; }
+
+.profile-card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 14px;
+    border: 1px solid var(--input-border);
+}
+
+.profile-card h2 { margin-top:0; margin-bottom:20px; font-size:28px; display:flex; align-items:center; gap:15px; }
+
+.profile-field { margin-bottom:20px; }
+.profile-field label { display:block; font-weight:600; margin-bottom:6px; }
+.profile-field p { margin:0; }
+
+.skills-container { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+.skill-chip { background: var(--accent-2); color:white; padding:6px 10px; border-radius:20px; font-size:14px; }
+
+/* Back button */
+.back-arrow-container { margin-bottom:20px; }
+.back-arrow {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgb(238, 238, 244);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.back-arrow:hover {
+    background: var(--accent-2);
+    color: #fff;
+    transform: translateX(-4px);
+}
+
+/* LinkedIn button */
+.linkedin-btn {
+    display: inline-block;
+    margin-top:8px;
+    padding:8px 12px;
+    border-radius:6px;
+    background:#0077b5;
+    color:white;
+    text-decoration:none;
+}
+.linkedin-btn:hover { background:#005c8d; }
+
+/* Responsive */
+@media(max-width:600px){
+    .header { flex-direction:column; gap:15px; padding:20px; }
+    .title { font-size:32px; }
+    .page-container { width:95%; padding:20px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+        <form method="GET" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</div>
+
+<!-- BACK BUTTON -->
+<a href="{{ url_for('view_applicants', job_id=job_id) }}" class="back-arrow">← Back to Applicants</a>
+
+
+<!-- MAIN PROFILE CARD -->
+<div class="page-container">
+    <div class="profile-card">
+        <h2>{{ user['extra1'] }}</h2>
+
+        <div class="profile-field">
+            <label>Email</label>
+            <p>{{ user['email'] }}</p>
+        </div>
+
+        <div class="profile-field">
+            <label>Description</label>
+            <p>{{ user['description'] if user['description'] else "No description added." }}</p>
+        </div>
+
+        <div class="profile-field">
+            <label>Skills</label>
+            {% if user['skills'] %}
+                <div class="skills-container">
+                    {% for s in user['skills'].split(',') %}
+                        <div class="skill-chip">{{ s }}</div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No skills added.</p>
+            {% endif %}
+        </div>
+
+        <div class="profile-field">
+            <label>LinkedIn</label>
+            {% if user['linkedinLk'] %}
+                <a href="{{ user['linkedinLk'] }}" target="_blank" class="linkedin-btn">View LinkedIn Profile</a>
+            {% else %}
+                <p>No LinkedIn profile added.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+/* Theme toggle */
+const nightToggle = document.getElementById("nightToggle");
+nightToggle.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    nightToggle.classList.toggle("rotate");
+});
+</script>
+
+</body>
+</html>

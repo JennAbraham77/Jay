@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Score</title>
+</head>
+<body>
+    <h2>Resume Score</h2>
+    <p><a href="{{ url_for('individual_dashboard') }}">Back to Dashboard</a> | <a href="{{ url_for('logout') }}">Logout</a></p>
+    <p><strong>Score:</strong> {{ score }}</p>
+    <p><strong>Missing Skills:</strong> {{ missing | join(', ') if missing else 'None' }}</p>
+    <p><strong>Recommended Courses:</strong></p>
+    <ul>
+        {% for course in courses %}
+            <li>{{ course }}</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
+

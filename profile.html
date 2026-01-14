@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profile • SkillNinja</title>
+<style>
+:root{
+  --accent:#1a73e8; --accent-2:#4dabff;
+  --text-color:#f0f0f0; --bg-color:#1c1c1c;
+  --card-bg:rgba(40,40,40,0.95); --input-bg:#3a3a3a; --input-border:#555;
+}
+body.light{ --text-color:#062147; --bg-color:#f5f7fa; --card-bg:rgba(255,255,255,0.95); --input-bg:#fff; --input-border:#ccc; }
+body{ margin:0; font-family:"Poppins",sans-serif; background:var(--bg-color); color:var(--text-color); transition:0.25s; }
+
+/* Header */
+/* HEADER */
+.header { display:flex; justify-content:space-between; align-items:center; padding:20px 50px; background:var(--bg-color); border-bottom:1px solid var(--input-border); position:sticky; top:0; z-index:10; }
+.header-left { display:flex; align-items:center; gap:15px; }
+.logo { width:70px; height:70px; border-radius:50%; border:3px solid var(--accent-2); object-fit:cover; }
+.title { font-size:40px; font-weight:800; letter-spacing:2px; background:linear-gradient(160deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header-right { display:flex; align-items:center; gap:25px; }
+.profile-icon { width:55px; height:55px; border-radius:50%; cursor:pointer; border:2px solid var(--accent-2); object-fit:cover; }
+.theme-toggle { width:50px; height:50px; background:none; border:none; cursor:pointer; font-size:36px; color:var(--accent-2); filter:drop-shadow(0 0 6px var(--accent-2)); transition: transform 0.4s ease-in-out; }
+.theme-toggle.rotate { transform: rotate(360deg); }
+.side-panel { position: fixed; top: 50; right: -280px; width: 280px; height: 100%; background: var(--card-bg); padding: 40px 25px; box-shadow: -5px 0 15px rgba(0,0,0,0.3); transition: right 0.35s ease-in-out; align-items: center; z-index: 3000;}
+.side-panel.open { right: 0; }
+
+.side-panel h3 { margin-top: 0; margin-bottom: 25px; font-size: 42px; font-weight: 800; text-align: center;  }
+.panel-links { display: flex; flex-direction: column; gap: 68px;  align-items: center; }
+.panel-links a { text-decoration: none; font-size: 25px; font-weight: 600; color: var(--accent-2); text-align: center;    /* center text */
+    width: 100%; }
+.panel-links a:hover { color: var(--accent); }
+
+/* Layout: two columns */
+.container{ width:94%; max-width:1600px; margin:28px auto; display:grid; grid-template-columns: 2fr 1fr; gap:28px; align-items:start; }
+
+/* Left card (existing profile) */
+.profile-card{ background:var(--card-bg); padding:22px; border-radius:12px; border:1px solid var(--input-border); }
+.profile-card h2{ margin:0 0 18px 0; display:flex; justify-content:space-between; align-items:center; font-size:22px; }
+.profile-field{ margin-bottom:14px; position:relative; }
+.profile-field label{ display:block; font-weight:600; margin-bottom:6px; }
+.profile-field input, .profile-field textarea{ width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-color); font-size:14px; box-sizing:border-box; }
+.profile-field textarea{ min-height:84px; resize:vertical; }
+.skill-chip{ background:var(--accent-2); color:white; padding:6px 10px; border-radius:18px; display:inline-flex; gap:8px; align-items:center; margin:4px; }
+#editBtns{ display:flex; gap:12px; margin-top:8px; }
+
+/* Right card (resume builder) */
+.builder-card{
+  background:var(--card-bg);
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--input-border);
+  position:relative;
+  min-height:280px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+/* ---- FIXED ALIGNMENT ---- */
+.builder-title{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.builder-title h3{
+  margin:0;
+  font-size:20px;
+  font-weight:700;
+}
+
+.builder-controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.template-select{
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--input-border);
+  background:var(--input-bg);
+  color:var(--text-color);
+  font-size:14px;
+  min-width:200px;
+  height:40px;
+  box-sizing:border-box;
+}
+
+.builder-cta{
+  background:var(--accent);
+  color:white;
+  border:none;
+  padding:0 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+
+/* Sample section below controls */
+.builder-sample{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#ccc;
+  margin-top:16px;
+  text-align:center;
+  flex-direction:column;
+  gap:8px;
+}
+
+.builder-sample img{
+  width:96px;
+  height:96px;
+  opacity:0.12;
+  margin-bottom:10px;
+}
+
+/* Sample PDF button row */
+.builder-sample-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-top:12px;
+}
+
+/* Flashcard modal */
+.flashcard-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:2000; }
+.flashcard{ width:1020px; max-width:94%; background:var(--card-bg); border-radius:12px; padding:20px; border:1px solid var(--input-border); box-shadow:0 12px 40px rgba(0,0,0,0.5); transform-origin:center center; }
+.flashcard h3{ margin:0 0 10px 0; font-size:20px; }
+.steps{ display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+.step-pill{ background:#2c2c2c; padding:6px 10px; border-radius:999px; font-size:13px; color:#aaa; }
+.step-pill.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 6px 14px rgba(26,115,232,0.16); }
+
+/* form fields inside flashcard */
+.card-row{ display:flex; gap:12px; margin-bottom:10px; }
+.card-row input, .card-row textarea, .card-row select{ flex:1; padding:10px; border-radius:8px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-color); }
+.card-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px; }
+.btn{ padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:600; }
+.btn.secondary{ background:#777; color:white; }
+.btn.ghost{ background:transparent; color:var(--text-color); border:1px solid var(--input-border); }
+
+/* small helper */
+.small{ font-size:13px; color:#bbb; }
+
+/* Responsive */
+@media (max-width:980px){
+  .container{ grid-template-columns: 1fr; }
+  .builder-card{ order:2; }
+
+  .builder-controls{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .template-select, .builder-cta{
+    width:100%;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <img src="{{ url_for('static', filename='images/pf.jpg') }}" class="profile-icon" id="profileMenuBtn">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+    </div>
+</div>
+<div class="side-panel" id="sidePanel">
+    <h3>MENU</h3>
+    <div class="panel-links">
+        <a href="{{ url_for('individual_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('individual_dashboard') }}">Available Jobs</a>
+        <a href="{{ url_for('upskill') }}">Upskill</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</div>
+<div class="main-content">
+
+<div class="container">
+
+  <!-- LEFT: Existing profile (keeps all prior fields & logic) -->
+  <div class="profile-card">
+    <h2>
+      My Profile
+      <span class="edit-icon" id="editProfileBtn">✏️ Edit</span>
+    </h2>
+
+    <!-- Name -->
+    <div class="profile-field">
+      <label>Name</label>
+      <input type="text" value="{{ user['extra1'] }}" disabled>
+    </div>
+
+    <!-- Username -->
+    <div class="profile-field">
+      <label>Username</label>
+      <input type="text" id="username" value="{{ user['username'] }}" disabled>
+    </div>
+
+    <!-- DOB -->
+    <div class="profile-field">
+      <label>Date of Birth</label>
+      <input type="date" value="{{ user['extra2'] }}" disabled>
+    </div>
+
+    <!-- Email -->
+    <div class="profile-field">
+      <label>Email</label>
+      <input type="email" value="{{ user['email'] }}" disabled>
+    </div>
+
+    <!-- Description -->
+    <div class="profile-field">
+      <label>Description</label>
+      <textarea id="description" disabled>{{ user['description'] }}</textarea>
+      <button id="saveDescriptionBtn" class="btn" style="display:none;margin-top:8px;">Save Description</button>
+    </div>
+
+    <!-- Skills -->
+    <div class="profile-field">
+      <label>Skills</label>
+      <input type="text" id="skillInput" placeholder="Add a skill and press Enter" disabled>
+      <div class="skills-container" id="skillsContainer" style="margin-top:8px;">
+        {% for skill in skills %}
+          <div class="skill-chip">{{ skill }} <span style="cursor:pointer;margin-left:6px;" onclick="removeSkill(this)">×</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="profile-field">
+      <label>LinkedIn ID</label>
+      <input type="url" id="linkedinLk" value="{{ user['linkedinLk'] }}" disabled>
+    </div>
+
+    <!-- Buttons -->
+    <div id="editBtns">
+      <button id="saveBtn" type="button" style="display:none;" class="btn">Save</button>
+      <button id="cancelBtn" type="button" style="display:none;" class="btn secondary">Cancel</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Resume Builder -->
+  <div class="builder-card">
+  <!-- Title -->
+  <div class="builder-title">
+    <h3>Resume Builder</h3>
+    <div class="small">Create</div>
+  </div>
+
+  <!-- Controls row -->
+  <div class="builder-controls">
+    <select id="templateSelect" class="template-select">
+      <option value="minimal">Template: Minimal</option>
+      <option value="corporate">Template: Corporate</option>
+      <option value="modern">Template: Modern Blue</option>
+    </select>
+    <button id="openBuilderBtn" class="builder-cta">Build Resume</button>
+  </div>
+
+  <!-- Sample / illustration row -->
+  <div style="flex:1; display:flex; align-items:center; justify-content:center; color:#ccc; margin-top:16px;">
+    <div style="text-align:center;">
+      <img src="{{ url_for('static', filename='images/resume_icon.png') }}" alt="Resume" style="width:96px;height:96px;opacity:0.12;margin-bottom:10px;">
+      <div class="small">Your existing profile info will not be overwritten. Resume data is collected here and used to create a downloadable PDF.</div>
+    </div>
+  </div>
+
+  <!-- Sample PDF button -->
+  <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;">
+    <button id="downloadSampleBtn" class="btn ghost" onclick="downloadSample()">Download sample PDF</button>
+  </div>
+</div>
+
+<!-- FLASHCARD OVERLAY (multi-step) -->
+<div class="flashcard-overlay" id="flashOverlay" aria-hidden="true">
+  <div class="flashcard" role="dialog" aria-modal="true" id="flashcard">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 id="cardTitle">Build Your Resume</h3>
+      <div id="progressText" class="small">Step <span id="stepIndex">1</span> / <span id="stepTotal">6</span></div>
+    </div>
+
+    <div class="steps" id="stepPills"></div>
+
+    <!-- step content -->
+    <div id="stepContent" style="margin-top:10px;">
+      <!-- dynamic -->
+    </div>
+
+    <div class="card-actions">
+      <div>
+        <button id="prevStep" class="btn ghost">Back</button>
+        <button id="nextStep" class="btn">Next</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="cancelBuilder" class="btn secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    const sidePanel = document.getElementById("sidePanel");
+const profileBtn = document.getElementById("profileMenuBtn");
+profileBtn.addEventListener("click", () => {
+    sidePanel.classList.toggle("open");
+});
+/* ===================== existing profile JS ===================== */
+
+const editBtn = document.getElementById("editProfileBtn");
+const saveBtn = document.getElementById("saveBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+const usernameInput = document.getElementById("username");
+const descriptionInput = document.getElementById("description");
+const saveDescBtn = document.getElementById("saveDescriptionBtn");
+const skillInput = document.getElementById("skillInput");
+const skillsContainer = document.getElementById("skillsContainer");
+const linkedinInput = document.getElementById("linkedinLk");
+
+let initialLinkedin = linkedinInput ? linkedinInput.value : "";
+let initialUsername = usernameInput ? usernameInput.value : "";
+let initialDescription = descriptionInput ? descriptionInput.value : "";
+let initialSkills = skillsContainer ? Array.from(skillsContainer.children).map(c => c.textContent.trim().slice(0, -1)) : [];
+
+if(editBtn){
+  editBtn.addEventListener("click", () => {
+    usernameInput.disabled = false;
+    descriptionInput.disabled = false;
+    skillInput.disabled = false;
+    linkedinInput.disabled = false;
+    saveBtn.style.display = "inline-block";
+    cancelBtn.style.display = "inline-block";
+    editBtn.style.display = "none";
+  });
+}
+
+if(descriptionInput){
+  descriptionInput.addEventListener("input", () => {
+    saveDescBtn.style.display = "inline-block";
+  });
+}
+if(saveDescBtn){
+  saveDescBtn.addEventListener("click", ()=>{ saveDescBtn.style.display = "none"; });
+}
+if(skillInput){
+  skillInput.addEventListener("keydown", (e) => {
+    if(e.key === "Enter" && skillInput.value.trim() !== ""){
+      e.preventDefault();
+      addSkill(skillInput.value.trim());
+      skillInput.value = "";
+    }
+  });
+}
+
+function addSkill(skill){
+  const chip = document.createElement("div");
+  chip.className = "skill-chip";
+  chip.innerHTML = `${skill} <span style="cursor:pointer;margin-left:6px;" onclick="removeSkill(this)">×</span>`;
+  skillsContainer.appendChild(chip);
+}
+
+function removeSkill(span){
+  span.parentElement.remove();
+}
+
+if(cancelBtn){
+  cancelBtn.addEventListener("click", () => {
+    usernameInput.value = initialUsername;
+    descriptionInput.value = initialDescription;
+    skillsContainer.innerHTML = "";
+    initialSkills.forEach(skill => addSkill(skill));
+    usernameInput.disabled = true;
+    descriptionInput.disabled = true;
+    skillInput.disabled = true;
+    linkedinInput.value = initialLinkedin;
+    linkedinInput.disabled = true;
+    saveBtn.style.display = "none";
+    cancelBtn.style.display = "none";
+    editBtn.style.display = "inline-block";
+  });
+}
+
+if(saveBtn){
+  saveBtn.addEventListener("click", () => {
+    const newUsername = usernameInput.value.trim();
+    const newDescription = descriptionInput.value.trim();
+    const newSkills = Array.from(skillsContainer.children).map(c => c.textContent.trim().slice(0, -1));
+    const newLinkedin = linkedinInput.value.trim();
+
+    fetch("{{ url_for('update_profile') }}", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username:newUsername, description:newDescription, skills:newSkills, linkedinLk:newLinkedin})
+    }).then(res => {
+      if(res.ok){
+        alert("Profile updated successfully!");
+        usernameInput.disabled = true;
+        descriptionInput.disabled = true;
+        skillInput.disabled = true;
+        linkedinInput.disabled = true;
+        saveBtn.style.display = "none";
+        cancelBtn.style.display = "none";
+        editBtn.style.display = "inline-block";
+      } else {
+        res.json().then(j => alert("Could not update profile: " + (j.error || "unknown")));
+      }
+    }).catch(e => alert("Network error: " + e));
+  });
+}
+
+/* Theme toggle */
+document.getElementById("nightToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+/* ===================== Resume Builder JS ===================== */
+const openBuilderBtn = document.getElementById("openBuilderBtn");
+const overlay = document.getElementById("flashOverlay");
+const flashcard = document.getElementById("flashcard");
+const stepContent = document.getElementById("stepContent");
+const stepPills = document.getElementById("stepPills");
+const stepIndex = document.getElementById("stepIndex");
+const stepTotal = document.getElementById("stepTotal");
+const templateSelect = document.getElementById("templateSelect");
+const prevBtn = document.getElementById("prevStep");
+const nextBtn = document.getElementById("nextStep");
+const cancelBuilder = document.getElementById("cancelBuilder");
+
+let step = 0;
+const steps = [
+  { id: "personal", title: "Personal Info" },
+  { id: "contact", title: "Contact" },
+  { id: "education", title: "Education" },
+  { id: "experience", title: "Experience" },
+  { id: "skills", title: "Skills" },
+  { id: "projects", title: "Projects" },
+  { id: "final", title: "Review & Download" }
+];
+
+stepTotal.textContent = steps.length;
+stepIndex.textContent = 1;
+
+let resumeData = {
+  personal: { firstName: "", lastName: "", title: "" },
+  contact: { email: "", phone: "", linkedin: "" },
+  education: [], // array of {school, degree, from, to}
+  experience: [], // array of {company, role, from, to, details}
+  skills: [], // array of strings
+  projects: [] // array of {title, desc, link}
+};
+
+function openBuilder(){
+  overlay.style.display = "flex";
+  step = 0;
+  renderPills();
+  renderStep();
+}
+
+function closeBuilder(){
+  overlay.style.display = "none";
+}
+
+/* render step pills */
+function renderPills(){
+  stepPills.innerHTML = "";
+  steps.forEach((s, i) => {
+    const p = document.createElement("div");
+    p.className = "step-pill " + (i === step ? "active" : "");
+    p.textContent = s.title;
+    stepPills.appendChild(p);
+  });
+  stepIndex.textContent = step+1;
+}
+
+/* render step form */
+function renderStep(){
+  renderPills();
+  stepIndex.textContent = step+1;
+  stepContent.innerHTML = "";
+  nextBtn.textContent = (step === steps.length-1) ? "Build My Resume" : "Next";
+
+  if(steps[step].id === "personal"){
+    stepContent.innerHTML = `
+      <div class="card-row">
+        <input id="firstName" placeholder="First name" value="${escape(resumeData.personal.firstName)}" />
+        <input id="lastName" placeholder="Last name" value="${escape(resumeData.personal.lastName)}" />
+      </div>
+      <div class="card-row">
+        <input id="profileTitle" placeholder="Professional title (e.g. Frontend Developer)" value="${escape(resumeData.personal.title)}" />
+      </div>
+    `;
+  }
+
+  if(steps[step].id === "contact"){
+    stepContent.innerHTML = `
+      <div class="card-row"><input id="email" placeholder="Email" value="${escape(resumeData.contact.email)}" /></div>
+      <div class="card-row"><input id="phone" placeholder="Phone (optional)" value="${escape(resumeData.contact.phone)}" /></div>
+      <div class="card-row"><input id="linkedin" placeholder="LinkedIn profile (optional)" value="${escape(resumeData.contact.linkedin)}" /></div>
+    `;
+  }
+
+  if(steps[step].id === "education"){
+    // render list + add button
+    const rows = resumeData.education.map((ed,i) => `
+      <div style="border:1px solid var(--input-border);padding:10px;border-radius:8px;margin-bottom:8px;">
+        <div class="card-row">
+          <input data-idx="${i}" class="edu-school" placeholder="School / University" value="${escape(ed.school)}" />
+          <input data-idx="${i}" class="edu-degree" placeholder="Degree" value="${escape(ed.degree)}" />
+        </div>
+        <div class="card-row">
+          <input data-idx="${i}" class="edu-from" placeholder="From (YYYY)" value="${escape(ed.from)}" />
+          <input data-idx="${i}" class="edu-to" placeholder="To (YYYY or present)" value="${escape(ed.to)}" />
+        </div>
+        <div style="text-align:right;margin-top:6px;"><button class="btn secondary" data-action="remove-edu" data-idx="${i}">Remove</button></div>
+      </div>
+    `).join("");
+    stepContent.innerHTML = `
+      <div id="educationList">${rows}</div>
+      <div style="text-align:right;margin-top:8px;"><button class="btn" id="addEduBtn">Add education</button></div>
+    `;
+  }
+
+  if(steps[step].id === "experience"){
+    const rows = resumeData.experience.map((ex,i) => `
+      <div style="border:1px solid var(--input-border);padding:10px;border-radius:8px;margin-bottom:8px;">
+        <div class="card-row">
+          <input data-idx="${i}" class="exp-company" placeholder="Company" value="${escape(ex.company)}" />
+          <input data-idx="${i}" class="exp-role" placeholder="Role" value="${escape(ex.role)}" />
+        </div>
+        <div class="card-row">
+          <input data-idx="${i}" class="exp-from" placeholder="From (YYYY)" value="${escape(ex.from)}" />
+          <input data-idx="${i}" class="exp-to" placeholder="To (YYYY or present)" value="${escape(ex.to)}" />
+        </div>
+        <div style="margin-top:8px;"><textarea data-idx="${i}" class="exp-details" placeholder="Responsibilities and achievements">${escape(ex.details)}</textarea></div>
+        <div style="text-align:right;margin-top:6px;"><button class="btn secondary" data-action="remove-exp" data-idx="${i}">Remove</button></div>
+      </div>
+    `).join("");
+    stepContent.innerHTML = `
+      <div id="experienceList">${rows}</div>
+      <div style="text-align:right;margin-top:8px;"><button class="btn" id="addExpBtn">Add experience</button></div>
+    `;
+  }
+
+  if(steps[step].id === "skills"){
+    const skillStr = resumeData.skills.join(", ");
+    stepContent.innerHTML = `
+      <div class="card-row"><input id="skillsInput" placeholder="Add comma separated skills (e.g. Python, SQL, React)" value="${escape(skillStr)}" /></div>
+      <div class="small" style="margin-top:6px;">Tip: keep skills short — they will become chips in the resume.</div>
+    `;
+  }
+
+  if(steps[step].id === "projects"){
+    const rows = resumeData.projects.map((p,i)=>`
+      <div style="border:1px solid var(--input-border);padding:10px;border-radius:8px;margin-bottom:8px;">
+        <div class="card-row">
+          <input data-idx="${i}" class="proj-title" placeholder="Project title" value="${escape(p.title)}" />
+          <input data-idx="${i}" class="proj-link" placeholder="Link (optional)" value="${escape(p.link)}" />
+        </div>
+        <div style="margin-top:8px;"><textarea data-idx="${i}" class="proj-desc" placeholder="Short description">${escape(p.desc)}</textarea></div>
+        <div style="text-align:right;margin-top:6px;"><button class="btn secondary" data-action="remove-proj" data-idx="${i}">Remove</button></div>
+      </div>
+    `).join("");
+    stepContent.innerHTML = `
+      <div id="projectsList">${rows}</div>
+      <div style="text-align:right;margin-top:8px;"><button class="btn" id="addProjBtn">Add project</button></div>
+    `;
+  }
+
+  if(steps[step].id === "final"){
+    // summary view
+    const html = `
+      <div style="max-height:320px; overflow:auto; padding-right:6px;">
+        <h4>Preview</h4>
+        <div style="margin-bottom:8px;"><strong>${escape(resumeData.personal.firstName)} ${escape(resumeData.personal.lastName)}</strong> — ${escape(resumeData.personal.title)}</div>
+        <div class="small">Contact: ${escape(resumeData.contact.email)} ${resumeData.contact.phone ? " | " + escape(resumeData.contact.phone) : ""} ${resumeData.contact.linkedin ? " | " + escape(resumeData.contact.linkedin) : ""}</div>
+        <hr />
+        <h4>Education</h4>
+        ${resumeData.education.map(ed=>`<div style="margin-bottom:6px;"><strong>${escape(ed.degree)}</strong> — ${escape(ed.school)} <div class="small">${escape(ed.from)} — ${escape(ed.to)}</div></div>`).join("")}
+        <h4>Experience</h4>
+        ${resumeData.experience.map(ex=>`<div style="margin-bottom:8px;"><strong>${escape(ex.role)}</strong> — ${escape(ex.company)} <div class="small">${escape(ex.from)} — ${escape(ex.to)}</div><div>${escape(ex.details)}</div></div>`).join("")}
+        <h4>Skills</h4>
+        <div>${resumeData.skills.map(s=>`<span class="skill-chip" style="display:inline-block;margin-right:6px;margin-bottom:6px;">${escape(s)}</span>`).join("")}</div>
+        <h4>Projects</h4>
+        ${resumeData.projects.map(p=>`<div style="margin-bottom:8px;"><strong>${escape(p.title)}</strong> ${p.link ? "(<a href='" + escape(p.link) + "' target='_blank'>link</a>)" : ""}<div>${escape(p.desc)}</div></div>`).join("")}
+      </div>
+      <div style="margin-top:12px; text-align:right;">
+        <button id="buildResumeBtn" class="btn">Build My Resume (PDF)</button>
+      </div>
+    `;
+    stepContent.innerHTML = html;
+    // attach listener to build button after next tick
+    setTimeout(()=> {
+      const buildBtn = document.getElementById("buildResumeBtn");
+      if(buildBtn) buildBtn.addEventListener("click", submitAndDownload);
+    }, 80);
+  }
+
+  // attach add/remove handlers for dynamic lists
+  setTimeout(()=> {
+    const addEduBtn = document.getElementById("addEduBtn");
+    if(addEduBtn) addEduBtn.addEventListener("click", ()=> {
+      resumeData.education.push({ school:"", degree:"", from:"", to:"" });
+      renderStep();
+    });
+
+    const addExpBtn = document.getElementById("addExpBtn");
+    if(addExpBtn) addExpBtn.addEventListener("click", ()=> {
+      resumeData.experience.push({ company:"", role:"", from:"", to:"", details:"" });
+      renderStep();
+    });
+
+    const addProjBtn = document.getElementById("addProjBtn");
+    if(addProjBtn) addProjBtn.addEventListener("click", ()=> {
+      resumeData.projects.push({ title:"", desc:"", link:"" });
+      renderStep();
+    });
+
+    // remove buttons
+    Array.from(stepContent.querySelectorAll("[data-action='remove-edu']")).forEach(b => b.addEventListener("click", (ev)=> {
+      const idx = Number(b.dataset.idx);
+      resumeData.education.splice(idx,1);
+      renderStep();
+    }));
+    Array.from(stepContent.querySelectorAll("[data-action='remove-exp']")).forEach(b => b.addEventListener("click", (ev)=> {
+      const idx = Number(b.dataset.idx);
+      resumeData.experience.splice(idx,1);
+      renderStep();
+    }));
+    Array.from(stepContent.querySelectorAll("[data-action='remove-proj']")).forEach(b => b.addEventListener("click", (ev)=> {
+      const idx = Number(b.dataset.idx);
+      resumeData.projects.splice(idx,1);
+      renderStep();
+    }));
+
+    // wire up inline edits to update resumeData when Next is pressed
+  }, 50);
+}
+
+/* keep current inputs saved into resumeData before moving forward */
+function persistCurrentStep(){
+  const current = steps[step].id;
+  if(current === "personal"){
+    resumeData.personal.firstName = (document.getElementById("firstName")||{value:""}).value.trim();
+    resumeData.personal.lastName = (document.getElementById("lastName")||{value:""}).value.trim();
+    resumeData.personal.title = (document.getElementById("profileTitle")||{value:""}).value.trim();
+  } else if(current === "contact"){
+    resumeData.contact.email = (document.getElementById("email")||{value:""}).value.trim();
+    resumeData.contact.phone = (document.getElementById("phone")||{value:""}).value.trim();
+    resumeData.contact.linkedin = (document.getElementById("linkedin")||{value:""}).value.trim();
+  } else if(current === "education"){
+    // read all edu fields
+    const list = [];
+    Array.from(document.querySelectorAll("#educationList > div")).forEach((node, idx) => {
+      const school = (node.querySelector(".edu-school")||{value:""}).value.trim();
+      const degree = (node.querySelector(".edu-degree")||{value:""}).value.trim();
+      const from = (node.querySelector(".edu-from")||{value:""}).value.trim();
+      const to = (node.querySelector(".edu-to")||{value:""}).value.trim();
+      if(school || degree) list.push({school, degree, from, to});
+    });
+    resumeData.education = list;
+  } else if(current === "experience"){
+    const list = [];
+    Array.from(document.querySelectorAll("#experienceList > div")).forEach((node, idx) => {
+      const company = (node.querySelector(".exp-company")||{value:""}).value.trim();
+      const role = (node.querySelector(".exp-role")||{value:""}).value.trim();
+      const from = (node.querySelector(".exp-from")||{value:""}).value.trim();
+      const to = (node.querySelector(".exp-to")||{value:""}).value.trim();
+      const details = (node.querySelector(".exp-details")||{value:""}).value.trim();
+      if(company || role || details) list.push({company, role, from, to, details});
+    });
+    resumeData.experience = list;
+  } else if(current === "skills"){
+    const skillsVal = (document.getElementById("skillsInput")||{value:""}).value;
+    resumeData.skills = skillsVal.split(",").map(s=>s.trim()).filter(Boolean);
+  } else if(current === "projects"){
+    const list = [];
+    Array.from(document.querySelectorAll("#projectsList > div")).forEach((node, idx) => {
+      const title = (node.querySelector(".proj-title")||{value:""}).value.trim();
+      const link = (node.querySelector(".proj-link")||{value:""}).value.trim();
+      const desc = (node.querySelector(".proj-desc")||{value:""}).value.trim();
+      if(title || desc) list.push({title, link, desc});
+    });
+    resumeData.projects = list;
+  }
+}
+
+/* step navigation */
+nextBtn.addEventListener("click", ()=> {
+  persistCurrentStep();
+  if(step < steps.length - 1){
+    step++;
+    renderStep();
+  } else {
+    // final: click build is handled inside final's button
+  }
+});
+prevBtn.addEventListener("click", ()=> {
+  if(step > 0) { persistCurrentStep(); step--; renderStep(); }
+});
+cancelBuilder.addEventListener("click", ()=> { if(confirm("Discard resume draft?")) closeBuilder(); });
+
+openBuilderBtn.addEventListener("click", openBuilder);
+overlay.addEventListener("click", (e)=>{ if(e.target === overlay) { if(confirm("Discard resume draft?")) closeBuilder(); } });
+
+/* called when user clicks Build My Resume (final) */
+function submitAndDownload(){
+  persistCurrentStep();
+  // prepare payload
+  const payload = { template: templateSelect.value, resume: resumeData };
+  nextBtn.disabled = true;
+  nextBtn.textContent = "Building...";
+  fetch("{{ url_for('build_resume') }}", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  }).then(async res => {
+    nextBtn.disabled = false;
+    nextBtn.textContent = (step === steps.length-1) ? "Build My Resume (PDF)" : "Next";
+    if(!res.ok){
+      const j = await res.json().catch(()=>({error:"unknown"}));
+      alert("Failed to build resume: " + (j.error || res.status));
+      return;
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `resume-${(resumeData.personal.firstName||'candidate').toLowerCase()}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+    closeBuilder();
+  }).catch(err => {
+    nextBtn.disabled = false;
+    nextBtn.textContent = (step === steps.length-1) ? "Build My Resume (PDF)" : "Next";
+    alert("Network error: " + err);
+  });
+}
+
+/* small helper for escaping values into inputs */
+function escape(str){
+  if(!str) return "";
+  return (""+str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+
+/* download sample (basic static PDF request)
+   This calls the same endpoint but with small dummy data for user to see a sample. */
+function downloadSample(){
+  const sample = {
+    template: templateSelect.value,
+    resume: {
+      personal: { firstName:"Jane", lastName:"Doe", title:"Frontend Developer" },
+      contact: { email:"jane@example.com", phone:"", linkedin:"linkedin.com/in/janedoe" },
+      education: [{ school:"University of Somewhere", degree:"B.Sc. Computer Science", from:"2016", to:"2020" }],
+      experience: [{ company:"Acme Corp", role:"Frontend Developer", from:"2021", to:"2024", details:"Built user interfaces with React. Improved performance." }],
+      skills: ["React","JavaScript","CSS","HTML"],
+      projects: [{ title:"Portfolio Site", desc:"Personal portfolio showcasing projects", link:"https://example.com" }]
+    }
+  };
+  fetch("{{ url_for('build_resume') }}", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(sample)
+  }).then(res => res.blob()).then(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "sample_resume.pdf"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }).catch(e => alert("Could not download sample: "+e));
+}
+</script>
+</body>
+</html>

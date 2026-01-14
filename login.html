@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login • SkillNinja</title>
+
+<style>
+/* --- Box-sizing fix --- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* --- Theme Variables --- */
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;  /* default night */
+    --bg-color: #1c1c1c;
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+/* Light mode overrides */
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+/* --- Body --- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: 0.4s ease-in-out;
+}
+
+/* --- Header --- */
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 50px;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bg-color);
+    transition: background 0.3s, color 0.3s;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-left .logo {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-2);
+}
+
+.header-left .title {
+    font-size: 55px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(160deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-right { display: flex; align-items: center; }
+.theme-toggle {
+    width: 50px;
+    height: 50px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 38px;
+    color: var(--accent-2);
+    filter: drop-shadow(0 0 6px var(--accent-2));
+    transition: transform 0.4s ease-in-out, color 0.4s ease-in-out;
+}
+.theme-toggle.rotate { transform: rotate(360deg); }
+
+/* --- Login Card --- */
+.card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    padding: 20px; 
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 600px;
+    max-width: 90%;
+    padding: 40px 30px;
+    text-align: center;
+    color: var(--text-color);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Card headings */
+.card h1, .card h2 { font-weight: 800; margin-bottom: 20px; }
+.card h1 { font-size: 28px; }
+.card h2 { font-size: 24px; }
+
+/* Form fields */
+form div { margin-bottom: 18px; text-align: left; }
+label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 15px; }
+.in input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 15px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-color);
+    transition: all 0.2s;
+}
+.in input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+
+/* Buttons */
+.btn {
+    width: 100%;
+    padding: 14px 0;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn:hover { background: var(--accent-2); }
+
+/* Sign Up hint */
+.hint { font-size: 14px; text-align: center; margin-top: 15px; }
+.hint a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.hint a:hover { color: var(--accent-2); }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+    </div>
+</div>
+
+<!-- LOGIN CARD -->
+<div class="card-container">
+  <main class="card show" id="loginView">
+    <section class="panel">
+      <h1>Log In</h1>
+
+      <form id="loginForm" autocomplete="on" novalidate method="POST" action="{{ url_for('login') }}">
+
+        <div>
+          <label for="email">Username or Email</label>
+          <div class="in">
+            <input id="email" name="login_input" type="text" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="password">Password</label>
+          <div class="in">
+            <input id="password" name="password" type="password" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="signBtn">Sign in</button>
+
+        <div class="row" style="justify-content:center; margin-top:4px;">
+          <span class="hint">Don't have an account?
+            <a href="{{ url_for('signup') }}">Sign up</a>
+          </span>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+// Theme toggle
+const nightBtn = document.getElementById("nightToggle");
+nightBtn.addEventListener("click", ()=>{
+    document.body.classList.toggle("light");
+    nightBtn.classList.toggle("rotate");
+});
+</script>
+
+</body>
+</html>

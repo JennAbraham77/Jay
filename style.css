@@ -1,0 +1,130 @@
+:root{
+  --bg: #0b1020;
+  --card: #11162a;
+  --text: #e8ecf8;
+  --muted: #9aa4bf;
+  --accent: #6aa3ff;
+  --accent-2: #7bffca;
+  --danger: #ff6b6b;
+  --input-bg: #0d1325;
+  --border: #1a2238;
+  --tile-bg: #0e1426;
+  --in-bg: #0d1325;
+  --seg-bg: #0e1426;
+  --seg-active: linear-gradient(180deg, rgba(106,163,255,.25), rgba(106,163,255,.12));
+  --btn-gradient: linear-gradient(180deg, var(--accent), #3e7cff);
+  --btn-foreground: #06122b;
+  --focus: 3px solid rgba(106,163,255,.18);
+}
+body.light-theme{
+  --bg: #eef3fb;
+  --card: #ffffff;
+  --text: #0f1724;
+  --muted: #52637b;
+  --accent: #2563eb;
+  --accent-2: #059669;
+  --danger: #dc2626;
+  --input-bg: #fcfeff;
+  --border: #d6e0f2;
+  --tile-bg: #f9fbff;
+  --in-bg: #f6f9ff;
+  --seg-bg: #eaf2ff;
+  --seg-active: linear-gradient(180deg, rgba(37,99,235,.18), rgba(37,99,235,.10));
+  --btn-gradient: linear-gradient(180deg, var(--accent), #3e7cff);
+  --btn-foreground: #06122b;
+  --focus: 3px solid rgba(37,99,235,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  min-height:100vh;
+  overflow-y:auto;
+  margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--text);
+  background: radial-gradient(1200px 600px at 20% -10%, rgba(106,163,255,.12), transparent 60%),
+              radial-gradient(1000px 600px at 120% 10%, rgba(123,255,202,.08), transparent 60%),
+              var(--bg);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  transition: background .35s ease, color .25s ease;
+}
+.card{
+  max-width:580px;
+  min-width:320px;
+  width:100%;
+  margin:40px auto;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  border:1px solid rgba(255,255,255,.06); border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.20);
+  display:grid; grid-template-columns: 1.1fr .9fr; overflow:hidden;
+}
+@media (max-width:900px){.card{grid-template-columns:1fr}}
+.illustration{position:relative; padding:40px; background:linear-gradient(140deg, rgba(106,163,255,.08), rgba(123,255,202,.06));}
+.illustration h1{margin:0 0 10px; font-size:28px}
+.illustration p{margin:0; color:var(--muted)}
+.badges{margin-top:18px; display:flex; gap:8px; flex-wrap:wrap}
+.badge{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); font-size:12px; color:#6b84b0}
+.theme-toggle{position:absolute; top:18px; right:18px; display:flex; align-items:center; gap:8px}
+.theme-toggle button{all:unset; cursor:pointer; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06)}
+.theme-toggle .icon{font-weight:700; font-size:13px}
+.panel{padding:36px 28px 28px}
+.panel h2{margin:0 0 18px}
+.seg{display:flex; background:var(--seg-bg); border:1px solid var(--border); border-radius:12px; padding:6px; gap:6px; width:max-content}
+.seg button{background:transparent; color:var(--muted); border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600}
+.seg button.active{background:var(--seg-active); color:var(--text);}
+form{margin-top:18px; display:grid; gap:14px}
+label{font-size:14px; color:var(--text)}
+.in{display:flex; gap:10px; align-items:center; background:var(--in-bg); border:1px solid var(--border); padding:12px 14px; border-radius:12px}
+.in input, textarea, input, select{all:unset; flex:1; font-size:15px; color:var(--text)}
+textarea{min-height:96px; padding:10px; display:block}
+.row{display:flex; gap:12px; align-items:center; justify-content:space-between}
+.btn{all:unset; background:var(--btn-gradient); color:var(--btn-foreground); font-weight:700; text-align:center; padding:12px 16px; border-radius:12px; cursor:pointer; display:inline-block}
+.btn.alt{background:transparent; color:var(--accent); border:1px solid var(--border)}
+.hint{color:var(--muted); font-size:13px}
+[data-view]{display:none}
+[data-view].show{display:block}
+.dash{
+  padding:18px;
+  max-height:88vh;
+  overflow-y:auto;
+}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 18px; background:var(--in-bg); border:1px solid var(--border); border-radius:14px; margin-bottom:18px}
+.grid{display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px;}
+@media (max-width:700px){.grid{grid-template-columns:1fr}}
+.tile{padding:12px; border-radius:14px; background:var(--tile-bg); border:1px solid var(--border);}
+.tile h3{margin:0 0 8px}
+.tile p{margin:0; color:var(--muted); font-size:14px}
+.logout{background:transparent; border:1px solid var(--border); padding:8px 12px; border-radius:10px; color:var(--text); cursor:pointer}
+.ok{display:none; color:#22c55e; font-size:13px}
+.jobs{margin-top:16px; display:grid; gap:10px}
+.job{padding:14px; border-radius:12px; background:var(--tile-bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
+.job h4{margin:0 0 4px}
+.job p{margin:0; color:var(--muted); font-size:14px}
+.search-row{display:flex; gap:8px; align-items:center}
+.search-row select, .search-row input{
+  padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--in-bg); color:var(--text); font-size:14px;
+}
+.search-row button{all:unset; padding:10px 14px; border-radius:10px; cursor:pointer; background:var(--btn-gradient); color:var(--btn-foreground); font-weight:700}
+@media (max-width:520px){
+  .search-row{flex-direction:column; align-items:stretch}
+}
+button:focus, input:focus, textarea:focus, select:focus{
+  outline: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,.06);
+  border-color: var(--accent);
+}
+:focus-visible{ box-shadow: var(--focus); border-radius:10px; }
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50}
+.modal{background:var(--card); border:1px solid var(--border); padding:20px; border-radius:12px; max-width:720px; width:92%}
+.modal h3{margin:0 0 8px}
+.modal p{margin:6px 0; color:var(--muted)}
+.modal .meta{display:flex; gap:12px; flex-wrap:wrap; margin-top:10px}
+#resumeUploader .modal, #resumeModal .modal {max-width:480px;}
+@media (max-width:580px) {
+  .card { max-width: 100vw; margin:4px;}
+  .dash { padding:12px; max-height:98vh;}
+  .topbar { padding:7px;}
+  .tile { padding:7px; font-size:14px;}
+  .grid { gap:7px;}
+}
+@media (max-width:520px){
+  .illustration{padding:20px}
+  .panel{padding:20px}
+}

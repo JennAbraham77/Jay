@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upskill • SkillNinja</title>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ============================================= */
+/* BASE STYLING + THEME VARIABLES */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;
+    --bg-color: #1c1c1c;
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    transition: 0.3s ease-in-out;
+}
+
+/* ============================================= */
+/* HEADER */
+.header { display:flex; justify-content:space-between; align-items:center; padding:20px 50px; background:var(--bg-color); border-bottom:1px solid var(--input-border); position:sticky; top:0; z-index:10; }
+.header-left { display:flex; align-items:center; gap:15px; }
+.logo { width:70px; height:70px; border-radius:50%; border:3px solid var(--accent-2); object-fit:cover; }
+.title { font-size:40px; font-weight:800; letter-spacing:2px; background:linear-gradient(160deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header-right { display:flex; align-items:center; gap:25px; }
+.profile-icon { width:55px; height:55px; border-radius:50%; cursor:pointer; border:2px solid var(--accent-2); object-fit:cover; }
+.theme-toggle { width:50px; height:50px; background:none; border:none; cursor:pointer; font-size:36px; color:var(--accent-2); filter:drop-shadow(0 0 6px var(--accent-2)); transition: transform 0.4s ease-in-out; }
+.theme-toggle.rotate { transform: rotate(360deg); }
+.side-panel { position: fixed; top: 50; right: -280px; width: 280px; height: 100%; background: var(--card-bg); padding: 40px 25px; box-shadow: -5px 0 15px rgba(0,0,0,0.3); transition: right 0.35s ease-in-out; align-items: center; }
+.side-panel.open { right: 0; }
+
+.side-panel h3 { margin-top: 0; margin-bottom: 25px; font-size: 42px; font-weight: 800; text-align: center;  }
+.panel-links { display: flex; flex-direction: column; gap: 68px;  align-items: center; }
+.panel-links a { text-decoration: none; font-size: 25px; font-weight: 600; color: var(--accent-2); text-align: center;    /* center text */
+    width: 100%; }
+.panel-links a:hover { color: var(--accent); }
+/* ============================================= */
+/* MAIN LAYOUT */
+.main-content {
+    display: flex;
+    gap: 20px;
+    max-width: 1800px;
+    margin: 30px auto;
+}
+
+/* LEFT (Pie chart / intro) */
+.left-container, .middle-container, .right-container {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.left-container { flex:1; text-align:center; }
+.middle-container { flex:2; }
+.right-container { flex:1; }
+
+/* ============================================= */
+/* UPSKILL FORM */
+.upskill-section h2 { margin:0 0 12px 0; font-size:26px; text-align:center; }
+.upskill-section input[type="text"] { width:100%; padding:12px 16px; border-radius:10px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-color); font-size:16px; }
+.upskill-section button { padding:12px 20px; background:var(--accent); color:#fff; border:none; border-radius:10px; cursor:pointer; font-weight:600; font-size:16px; }
+.upskill-section button:hover { background: var(--accent-2); }
+
+/* Skillset list */
+.skillset-list { list-style:none; padding-left:0; }
+.skillset-list li { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:16px; }
+.skill-name.present { color:#4caf50; font-weight:700; }
+.skill-name.missing { color:#ff5555; font-weight:700; }
+.save-btn { padding:12px 20px; background:var(--accent); color:white; border:none; border-radius:10px; font-weight:600; cursor:pointer; }
+.save-btn:hover { background: var(--accent-2); }
+
+/* HISTORY */
+.history-record { background:#f0f0f0; padding:15px; border-radius:10px; margin-bottom:12px; width:100%; box-sizing:border-box; display:flex; flex-direction:column; gap:8px; border:1px solid #dcdcdc; }
+.history-header { display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+.history-title { font-size:16px; font-weight:700; color:#000; }
+.arrow { margin-left:auto; margin-right:10px; color:#555; transition:transform 0.25s ease; }
+.arrow.open { transform:rotate(180deg); }
+.collapsible { display:none; margin-top:8px; overflow:hidden; }
+.skill-tag { background:#e0e0e0; color:#333; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:600; border:1px solid #c8c8c8; display:inline-block; }
+
+/* Pie chart container */
+#skillChart { max-width:100%; max-height:300px; margin:0 auto; }
+#skillGapMsg { margin-top:15px; font-size:18px; font-weight:600; } 
+
+/* Animation */
+.dot-bounce {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  font-size: 18px;
+  margin-top: 20px;
+}
+
+.dot-bounce span {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-2);
+  border-radius: 50%;
+  display: inline-block;
+  animation: bounce 1s infinite;
+}
+
+.dot-bounce span:nth-child(1) { animation-delay: 0s; }
+.dot-bounce span:nth-child(2) { animation-delay: 0.2s; }
+.dot-bounce span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+
+</style>
+</head>
+<body>
+
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <img src="{{ url_for('static', filename='images/pf.jpg') }}" class="profile-icon" id="profileMenuBtn">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+    </div>
+</div>
+<div class="side-panel" id="sidePanel">
+    <h3>MENU</h3>
+    <div class="panel-links">
+        <a href="{{ url_for('individual_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('individual_dashboard') }}">Available Jobs</a>
+        <a href="{{ url_for('upskill') }}">Upskill</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</div>
+<div class="main-content">
+
+<!-- LEFT CONTAINER -->
+<div class="left-container">
+    <div id="intro">
+        <h2>Skill Gap Analysis</h2>
+        <p>Discover the skills you already have, the skills you need to learn, and how far you are from achieving your dream job.</p>
+    </div>
+    <canvas id="skillChart" style="display:none;"></canvas>
+    <div id="skillGapMsg"></div>
+</div>
+
+<!-- MIDDLE CONTAINER -->
+<div class="middle-container">
+    <div class="upskill-section">
+        <h2>Upskill</h2>
+        <form id="analyzeForm" style="text-align:center; margin-top:20px;">
+            <input type="text" name="dream_job" placeholder="Enter your dream job..." value="{{ dream_job or '' }}" required style="max-width:400px;">
+            <br>
+            <button type="submit" style="margin-top:15px;">Analyze Skills</button>
+        </form>
+
+        <div id="resultsContainer" style="margin-top:30px;">
+            {% if skillset_status %}
+            <h3>Skillset Required</h3>
+            <ul class="skillset-list" id="skillsetList">
+                {% for skill, has_skill in skillset_status.items() %}
+                    <li>
+                        <span class="status">{% if has_skill %}✅{% else %}❌{% endif %}</span>
+                        <span class="skill-name {% if has_skill %}present{% else %}missing{% endif %}">{{ skill }}</span>
+                        {% if not has_skill and courses_recommended[skill] %}
+                            - <a href="{{ courses_recommended[skill] if courses_recommended[skill].startswith('http') 
+       else 'https://' + courses_recommended[skill] }}"
+   target="_blank">
+    Learn here
+</a>
+
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            <div style="text-align:center; margin-top:20px;">
+                <button class="save-btn" id="saveUpskill">Save</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- RIGHT CONTAINER -->
+<div class="right-container">
+    <h2>History</h2>
+    <div id="historyList">
+    {% if upskill_history %}
+        {% for record in upskill_history %}
+        <div class="history-record">
+            <div class="history-header toggle-history" data-target="skills-{{ record.id }}">
+                <strong class="history-title">{{ record.job_title }}</strong>
+                <span class="arrow">▼</span>
+                <span class="trash" data-id="{{ record.id }}">🗑️</span>
+            </div>
+            {% set skills = record.skills_required.split(',') %}
+            <div id="skills-{{ record.id }}" class="history-skills collapsible">
+                {% for s in skills %}
+                    {% if s.strip() %}
+                        <span class="skill-tag">{{ s.strip() }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-history">No history yet.</p>
+    {% endif %}
+    </div>
+</div>
+
+</div>
+
+
+<script>
+// Theme toggle
+const nightToggle = document.getElementById("nightToggle");
+nightToggle.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    nightToggle.classList.toggle("rotate");
+});
+
+const sidePanel = document.getElementById("sidePanel");
+const profileBtn = document.getElementById("profileMenuBtn");
+profileBtn.addEventListener("click", () => {
+    sidePanel.classList.toggle("open");
+});
+
+// =============================================
+// ANALYZE FORM + PIE CHART
+const analyzeForm = document.getElementById("analyzeForm");
+let skillChart;
+
+analyzeForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const resultsContainer = document.getElementById("resultsContainer");
+
+    // Show loading dots
+    resultsContainer.innerHTML = `
+  <div class="dot-bounce">
+    <span></span><span></span><span></span>
+  </div>
+`;
+    const formData = new FormData(analyzeForm);
+
+    fetch("{{ url_for('analyze_upskill') }}", {
+        method:"POST", body: formData
+    })
+    .then(res => res.text())
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html,"text/html");
+        // Update results
+        const newResults = doc.querySelector("#resultsContainer");
+        resultsContainer.innerHTML = newResults.innerHTML;
+        attachSaveListener();
+
+        // Update pie chart & skill gap message
+        const skillItems = Array.from(document.querySelectorAll("#skillsetList li .skill-name"));
+        const totalSkills = skillItems.length;
+        let learned = 0;
+        let missing = 0;
+        skillItems.forEach(item=>{
+            if(item.classList.contains("present")) learned++;
+            else missing++;
+        });
+
+        const skillGapPercent = totalSkills===0?0: Math.round((missing/totalSkills)*100);
+        const msgDiv = document.getElementById("skillGapMsg");
+        msgDiv.innerHTML = `You are ${skillGapPercent}% away from your dream job.<br>Keep going! Every skill counts.`;
+
+        // Show pie chart
+        const ctx = document.getElementById("skillChart");
+        ctx.style.display = "block";
+        if(skillChart) skillChart.destroy();
+        skillChart = new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels:["Skills Learned","Skills to Learn"],
+                datasets:[{
+                    data:[learned,missing],
+                    backgroundColor:["#4caf50","#ff5555"]
+                }]
+            },
+            options: {
+                plugins:{ legend:{ position:"bottom" } }
+            }
+        });
+    });
+});
+
+// Save upskill entry
+function attachSaveListener(){
+    const saveBtn = document.getElementById("saveUpskill");
+    if(saveBtn){
+        saveBtn.addEventListener("click", function(){
+            const dream_job = document.querySelector("input[name='dream_job']").value;
+
+            // collect all skills (both present & missing)
+            const skills_required = Array.from(document.querySelectorAll("#skillsetList li .skill-name"))
+                                        .map(el => el.textContent.trim());
+
+            // collect courses recommended (only where link exists)
+            const courses_recommended = {};
+            document.querySelectorAll("#skillsetList li").forEach(li => {
+                const skillSpan = li.querySelector(".skill-name");
+                if(!skillSpan) return;
+                const anchor = li.querySelector("a");
+                if(anchor){
+                    courses_recommended[skillSpan.textContent.trim()] = anchor.href;
+                }
+            });
+
+            fetch("{{ url_for('save_upskill') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ dream_job, skills_required, courses_recommended })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    alert("Upskill entry saved!");
+                    location.reload();
+                }
+            });
+        });
+    }
+}
+attachSaveListener();
+// Toggle dropdown for history records
+document.querySelectorAll(".toggle-history").forEach(header => {
+    header.addEventListener("click", function(e){
+        if (e.target.classList.contains("trash")) return;
+        const id = this.dataset.target;
+        const content = document.getElementById(id);
+
+        if (content.style.display === "block") {
+            content.style.display = "none";
+            this.classList.remove("open");
+        } else {
+            content.style.display = "block";
+            this.classList.add("open");
+        }
+    });
+});
+document.querySelectorAll('.history-title').forEach(title => {
+    title.addEventListener('click', function () {
+        const skills = this.parentElement.nextElementSibling;
+        if (skills.style.display === "none" || skills.style.display === "") {
+            skills.style.display = "flex";
+        } else {
+            skills.style.display = "none";
+        }
+    });
+});
+// Delete history entry
+document.getElementById("historyList").addEventListener("click", function(e){
+    if(e.target && e.target.classList.contains("trash")){
+        const id = e.target.dataset.id;
+        fetch(`/delete_upskill/${id}`, { method: "POST" })
+            .then(res => res.json())
+            .then(data => { if(data.success) location.reload(); });
+    }
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Individual Dashboard • SkillNinja</title>
+<style>
+    /* ============================================= */
+/* BASE STYLING + FIRST DESIGN THEME */
+/* ============================================= */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;
+    --bg-color: #1c1c1c;
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+body { margin: 0; background: var(--bg-color); color: var(--text-color); font-family: "Poppins", sans-serif; transition: 0.3s ease-in-out; }
+
+/* ============================================= */
+/* HEADER */
+/* ============================================= */
+
+.header { display: flex; justify-content: space-between; align-items: center; padding: 25px 50px; position: sticky; top: 0; z-index: 10; background: var(--bg-color); }
+
+.header-left { display: flex; align-items: center; gap: 15px; }
+.logo { width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--accent-2); object-fit: cover; }
+.title { font-size: 45px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(160deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.header-right { display: flex; align-items: center; gap: 25px; }
+.profile-icon { width: 55px; height: 55px; border-radius: 50%; cursor: pointer; border: 2px solid var(--accent-2); object-fit: cover; }
+.theme-toggle { width: 50px; height: 50px; background: none; border: none; cursor: pointer; font-size: 36px; color: var(--accent-2); filter: drop-shadow(0 0 6px var(--accent-2)); transition: transform 0.4s ease-in-out; }
+.theme-toggle.rotate { transform: rotate(360deg); }
+
+/* ============================================= */
+/* SLIDING RIGHT PANEL */
+/* ============================================= */
+
+.side-panel { position: fixed; top: 50; right: -280px; width: 280px; height: 100%; background: var(--card-bg); padding: 40px 25px; box-shadow: -5px 0 15px rgba(0,0,0,0.3); transition: right 0.35s ease-in-out; align-items: center; }
+.side-panel.open { right: 0; }
+
+.side-panel h3 { margin-top: 0; margin-bottom: 25px; font-size: 42px; font-weight: 800; text-align: center;  }
+.panel-links { display: flex; flex-direction: column; gap: 68px;  align-items: center; }
+.panel-links a { text-decoration: none; font-size: 25px; font-weight: 600; color: var(--accent-2); text-align: center;    /* center text */
+    width: 100%; }
+.panel-links a:hover { color: var(--accent); }
+
+/* ============================================= */
+/* DASHBOARD CONTENT */
+/* ============================================= */
+
+.dashboard-container { width: 90%; max-width: 1000px; margin: auto; padding: 20px 0 40px 0; }
+
+/* SEARCH SECTION */
+.search-section { background: var(--card-bg); padding: 25px; border-radius: 14px; margin-top: 20px; }
+.search-section h2 { margin: 0 0 14px 0; }
+.search-form { display: flex; gap: 12px; }
+.search-form input { flex: 1; padding: 14px 18px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-color); font-size: 16px; }
+.search-form button { padding: 14px 18px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: 600; }
+
+.job-card { background: var(--card-bg); padding: 20px; margin-top: 16px; border-radius: 12px; border: 1px solid var(--input-border); }
+.apply-btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; color: white; font-weight: 600; }
+.apply-btn:hover { opacity: 0.85; }
+
+.section-title { margin-top: 35px; font-size: 24px; font-weight: 800; }
+
+
+</style>
+</head>
+
+<body>
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+
+    <div class="header-right">
+        <img src="{{ url_for('static', filename='images/pf.jpg') }}" class="profile-icon" id="profileMenuBtn">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+    </div>
+</div>
+
+<!-- SLIDING PANEL -->
+<div class="side-panel" id="sidePanel">
+    <h3>MENU</h3>
+    <div class="panel-links">
+        <a href="{{ url_for('individual_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('individual_dashboard') }}">Available Jobs</a>
+        <a href="{{ url_for('upskill') }}">Upskill</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard-container">
+
+    <!-- SEARCH -->
+    <section class="search-section">
+        <h2>Search Jobs</h2>
+        <form method="GET" action="{{ url_for('individual_dashboard') }}" class="search-form">
+            <input type="text" name="query" placeholder="Search by field (e.g., Software, HR, Data Analyst...)" value="{{ search_query }}">
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <!-- JOB LIST -->
+    <h2 class="section-title">Recently Uploaded Jobs</h2>
+
+    {% if search_results %}
+        {% for job in search_results %}
+        <div class="job-card">
+            <h3>{{ job['title'] }}</h3>
+            <p><strong>Company:</strong> {{ job['company_name'] }}</p>
+            <p><strong>Field:</strong> {{ job['fields'] }}</p>
+            <p><strong>Description:</strong> {{ job['description'] }}</p>
+
+            {% if job['already_applied'] %}
+                <button class="apply-btn" style="background:#777; cursor:not-allowed;">Applied</button>
+            {% else %}
+                <form method="POST" action="{{ url_for('apply', job_id=job['id']) }}" enctype="multipart/form-data">
+                    <input type="file" name="resume" required>
+                    <button class="apply-btn" style="background:var(--accent);">Apply</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-results">No jobs found.</p>
+    {% endif %}
+
+</div>
+
+<script>
+/* Theme toggle */
+document.getElementById("nightToggle").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    nightToggle.classList.toggle("rotate");
+});
+
+/* Side panel toggle */
+const sidePanel = document.getElementById("sidePanel");
+const profileBtn = document.getElementById("profileMenuBtn");
+profileBtn.addEventListener("click", () => {
+    sidePanel.classList.toggle("open");
+});
+</script>
+
+</body>
+</html>

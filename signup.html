@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up • SkillNinja</title>
+
+<style>
+/* --- Box-sizing fix to prevent overflow --- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* --- Theme Variables --- */
+:root {
+    --accent: #1a73e8;
+    --accent-2: #4dabff;
+    --text-color: #f0f0f0;       /* default night text */
+    --bg-color: #1c1c1c;         /* default night background */
+    --card-bg: rgba(40,40,40,0.95);
+    --input-bg: #3a3a3a;
+    --input-border: #555;
+}
+
+/* Light mode overrides */
+body.light {
+    --text-color: #062147;
+    --bg-color: #f5f7fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --input-bg: #fff;
+    --input-border: #ccc;
+}
+
+/* --- Body --- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: 0.4s ease-in-out;
+}
+
+/* --- Header --- */
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 50px;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bg-color);
+    transition: background 0.3s, color 0.3s;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-left .logo {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-2);
+}
+
+.header-left .title {
+    font-size: 55px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(160deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Header right */
+.header-right { display: flex; align-items: center; }
+.theme-toggle {
+    width: 50px;
+    height: 50px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 38px;
+    color: var(--accent-2);
+    filter: drop-shadow(0 0 6px var(--accent-2));
+    transition: transform 0.4s ease-in-out, color 0.4s ease-in-out;
+}
+.theme-toggle.rotate { transform: rotate(360deg); }
+
+/* --- Signup Card --- */
+.card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    padding: 20px; 
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 800px;
+    max-width: 100%;   /* ensures responsiveness */
+    padding: 40px 30px;
+    text-align: center;
+    color: var(--text-color);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Card headings */
+.card h2 { font-size: 28px; margin-bottom: 25px; }
+
+/* Role toggle */
+.seg {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+.seg button {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.2s;
+}
+.seg button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+/* Form fields */
+form div { margin-bottom: 18px; text-align: left; }
+label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 15px; }
+.in input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 15px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-color);
+    transition: all 0.2s;
+    box-sizing: border-box;  /* ensures input doesn't overflow */
+}
+.in input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+
+/* Buttons */
+.btn {
+    width: 100%;
+    padding: 14px 0;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn:hover { background: var(--accent-2); }
+
+/* Sign In hint */
+.hint { font-size: 14px; text-align: center; margin-top: 15px; }
+.hint a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.hint a:hover { color: var(--accent-2); }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="title">SkillNinja</div>
+    </div>
+    <div class="header-right">
+        <button class="theme-toggle" id="nightToggle">✦</button>
+    </div>
+</div>
+
+<!-- SIGNUP CARD -->
+<div class="card-container">
+  <main class="card show" id="signupView">
+    <section class="panel">
+      <h2>Sign Up</h2>
+
+      <div class="seg" role="tablist" aria-label="Choose role">
+        <button type="button" id="tab-company" class="active" aria-selected="true">Company</button>
+        <button type="button" id="tab-applicant" aria-selected="false">Applicant</button>
+      </div>
+
+      <form id="signupForm" method="POST" action="{{ url_for('signup') }}">
+        <input type="hidden" name="role" id="roleInput" value="company">
+
+        <div id="step1Fields"></div>
+        <div id="step2Fields" style="display:none;"></div>
+
+        <div id="formButtons" style="margin-top:10px;">
+          <button type="button" id="nextBtn" class="btn">Next</button>
+          <button type="submit" id="submitBtn" class="btn" style="display:none;">Submit</button>
+        </div>
+
+        <div class="hint">
+          Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+// Theme toggle
+const nightBtn = document.getElementById("nightToggle");
+nightBtn.addEventListener("click", ()=>{
+    document.body.classList.toggle("light");  // light mode toggle
+    nightBtn.classList.toggle("rotate");
+});
+
+// Role & steps
+const companyTab = document.getElementById("tab-company");
+const applicantTab = document.getElementById("tab-applicant");
+const roleInput = document.getElementById("roleInput");
+const step1Fields = document.getElementById("step1Fields");
+const step2Fields = document.getElementById("step2Fields");
+const nextBtn = document.getElementById("nextBtn");
+const submitBtn = document.getElementById("submitBtn");
+
+const step1 = {
+  company: `
+    <div><label>Company Name</label><div class="in"><input name="company_name" type="text" required></div></div>
+    <div><label>CIN</label><div class="in"><input name="cin" type="text" required></div></div>
+    <div><label>Email</label><div class="in"><input name="email" type="email" required></div></div>
+  `,
+  applicant: `
+    <div><label>Name</label><div class="in"><input name="name" type="text" required></div></div>
+    <div><label>Username</label><div class="in"><input name="username" type="text" required></div></div>
+    <div><label>Date of Birth</label><div class="in"><input name="dob" type="date" required></div></div>
+    <div><label>Email</label><div class="in"><input name="email" type="email" required></div></div>
+  `
+};
+const step2 = `
+  <div><label>Password</label><div class="in"><input name="password" type="password" required></div></div>
+  <div><label>Re-type Password</label><div class="in"><input name="password2" type="password" required></div></div>
+`;
+
+function loadStep1() {
+  step1Fields.innerHTML = step1[roleInput.value];
+  step2Fields.innerHTML = step2;
+  step1Fields.style.display = "block";
+  step2Fields.style.display = "none";
+  nextBtn.style.display = "inline-block";
+  submitBtn.style.display = "none";
+}
+loadStep1();
+
+function switchRole(role){
+    roleInput.value = role;
+    if(role==="company"){
+        companyTab.classList.add("active");
+        applicantTab.classList.remove("active");
+    } else {
+        applicantTab.classList.add("active");
+        companyTab.classList.remove("active");
+    }
+    loadStep1();
+}
+companyTab.addEventListener("click", ()=>switchRole("company"));
+applicantTab.addEventListener("click", ()=>switchRole("applicant"));
+
+nextBtn.addEventListener("click", ()=>{
+    const inputs = step1Fields.querySelectorAll("input");
+    for(let i=0;i<inputs.length;i++){
+        if(!inputs[i].checkValidity()){
+            inputs[i].reportValidity();
+            return;
+        }
+    }
+    step1Fields.style.display="none";
+    step2Fields.style.display="block";
+    nextBtn.style.display="none";
+    submitBtn.style.display="inline-block";
+});
+
+document.getElementById("signupForm").addEventListener("submit", function(e){
+    const pw = this.querySelector('input[name="password"]').value;
+    const pw2 = this.querySelector('input[name="password2"]').value;
+    if(pw !== pw2){
+        alert("Passwords do not match!");
+        e.preventDefault();
+    }
+});
+</script>
+</body>
+</html>
