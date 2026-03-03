@@ -1,12 +1,12 @@
 
-# 🤖 AI Resume Shortlister & Skill Gap Analyzer
+# AI Resume Shortlister & Skill Gap Analyzer
 
 
 An AI-powered recruitment support system that automates resume shortlisting, performs skill gap analysis, recommends upskilling resources, and provides an integrated resume builder.
 
 --------------------------------------------------------------------
 
-## 🎯 Objectives
+##  Objectives
 
 * Automate resume screening using NLP-based skill extraction
 * Rank candidates fairly using similarity scoring
@@ -16,7 +16,7 @@ An AI-powered recruitment support system that automates resume shortlisting, per
 
 -------------------------------------------------------------------
 
-## 📌 Abstract
+##  Abstract
 
 This system leverages **Natural Language Processing (NLP)** to extract and analyze candidate skills from resumes. It compares extracted skills with job description requirements and generates an objective matching score to shortlist candidates.
 
@@ -24,7 +24,7 @@ The platform also identifies missing skills and provides course recommendations 
 
 --------------------------------------------------------------------
 
-## 🚀 Key Features
+##  Key Features
 
 ### 1️⃣ AI Resume Shortlisting
 
@@ -52,9 +52,9 @@ The platform also identifies missing skills and provides course recommendations 
 * Automatic formatting
 * ATS-friendly layout
 
----
+--------------------------------------------------------------------
 
-## 🧠 Novelty of the Work
+##  Novelty of the Work
 
 * Integrated Resume Builder + AI Shortlisting in one system
 * Semantic matching instead of basic keyword matching
@@ -64,7 +64,7 @@ The platform also identifies missing skills and provides course recommendations 
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 ```text
 Resume Upload / Job Description Input
@@ -81,7 +81,7 @@ Resume Upload / Job Description Input
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 ### 🔹 Backend
 
